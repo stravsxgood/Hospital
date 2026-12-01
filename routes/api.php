@@ -35,8 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Mutasi Jadwal Dokter (Hanya Staf Medis & Admin yang Terotentikasi)
     Route::middleware('role:super-admin,admin,staff,nurse,doctor')->group(function () {
         Route::post('doctor-schedules', [DoctorScheduleController::class, 'store']);
-        Route::put('doctor-schedules/{id}', [DoctorScheduleController::class, 'update']);
-        Route::patch('doctor-schedules/{id}', [DoctorScheduleController::class, 'update']);
+        Route::match(['put', 'patch'], 'doctor-schedules/{id}', [DoctorScheduleController::class, 'update']);
         Route::delete('doctor-schedules/{id}', [DoctorScheduleController::class, 'destroy']);
     });
 

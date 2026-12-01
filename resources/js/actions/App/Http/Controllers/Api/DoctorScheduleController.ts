@@ -234,22 +234,22 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
  * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
  * @route '/api/doctor-schedules/{id}'
  */
-const update99ff068cd5ec51ae9f3e6401886f941e = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
-    url: update99ff068cd5ec51ae9f3e6401886f941e.url(args, options),
+export const update = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+    url: update.url(args, options),
     method: 'put',
 })
 
-update99ff068cd5ec51ae9f3e6401886f941e.definition = {
-    methods: ["put"],
+update.definition = {
+    methods: ["put","patch"],
     url: '/api/doctor-schedules/{id}',
-} satisfies RouteDefinition<["put"]>
+} satisfies RouteDefinition<["put","patch"]>
 
 /**
 * @see \App\Http\Controllers\Api\DoctorScheduleController::update
  * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
  * @route '/api/doctor-schedules/{id}'
  */
-update99ff068cd5ec51ae9f3e6401886f941e.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
+update.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { id: args }
     }
@@ -267,7 +267,7 @@ update99ff068cd5ec51ae9f3e6401886f941e.url = (args: { id: string | number } | [i
                         id: args.id,
                 }
 
-    return update99ff068cd5ec51ae9f3e6401886f941e.definition.url
+    return update.definition.url
             .replace('{id}', parsedArgs.id.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
@@ -277,9 +277,18 @@ update99ff068cd5ec51ae9f3e6401886f941e.url = (args: { id: string | number } | [i
  * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
  * @route '/api/doctor-schedules/{id}'
  */
-update99ff068cd5ec51ae9f3e6401886f941e.put = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
-    url: update99ff068cd5ec51ae9f3e6401886f941e.url(args, options),
+update.put = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+    url: update.url(args, options),
     method: 'put',
+})
+/**
+* @see \App\Http\Controllers\Api\DoctorScheduleController::update
+ * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
+ * @route '/api/doctor-schedules/{id}'
+ */
+update.patch = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+    url: update.url(args, options),
+    method: 'patch',
 })
 
     /**
@@ -287,8 +296,8 @@ update99ff068cd5ec51ae9f3e6401886f941e.put = (args: { id: string | number } | [i
  * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
  * @route '/api/doctor-schedules/{id}'
  */
-    const update99ff068cd5ec51ae9f3e6401886f941eForm = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: update99ff068cd5ec51ae9f3e6401886f941e.url(args, {
+    const updateForm = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PUT',
                         ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -302,8 +311,8 @@ update99ff068cd5ec51ae9f3e6401886f941e.put = (args: { id: string | number } | [i
  * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
  * @route '/api/doctor-schedules/{id}'
  */
-        update99ff068cd5ec51ae9f3e6401886f941eForm.put = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update99ff068cd5ec51ae9f3e6401886f941e.url(args, {
+        updateForm.put = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PUT',
                             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -311,83 +320,13 @@ update99ff068cd5ec51ae9f3e6401886f941e.put = (args: { id: string | number } | [i
                     }),
             method: 'post',
         })
-    
-    update99ff068cd5ec51ae9f3e6401886f941e.form = update99ff068cd5ec51ae9f3e6401886f941eForm
-    /**
-* @see \App\Http\Controllers\Api\DoctorScheduleController::update
- * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
- * @route '/api/doctor-schedules/{id}'
- */
-const update99ff068cd5ec51ae9f3e6401886f941e = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
-    url: update99ff068cd5ec51ae9f3e6401886f941e.url(args, options),
-    method: 'patch',
-})
-
-update99ff068cd5ec51ae9f3e6401886f941e.definition = {
-    methods: ["patch"],
-    url: '/api/doctor-schedules/{id}',
-} satisfies RouteDefinition<["patch"]>
-
-/**
-* @see \App\Http\Controllers\Api\DoctorScheduleController::update
- * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
- * @route '/api/doctor-schedules/{id}'
- */
-update99ff068cd5ec51ae9f3e6401886f941e.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { id: args }
-    }
-
-    
-    if (Array.isArray(args)) {
-        args = {
-                    id: args[0],
-                }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-                        id: args.id,
-                }
-
-    return update99ff068cd5ec51ae9f3e6401886f941e.definition.url
-            .replace('{id}', parsedArgs.id.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\Api\DoctorScheduleController::update
- * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
- * @route '/api/doctor-schedules/{id}'
- */
-update99ff068cd5ec51ae9f3e6401886f941e.patch = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
-    url: update99ff068cd5ec51ae9f3e6401886f941e.url(args, options),
-    method: 'patch',
-})
-
-    /**
-* @see \App\Http\Controllers\Api\DoctorScheduleController::update
- * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
- * @route '/api/doctor-schedules/{id}'
- */
-    const update99ff068cd5ec51ae9f3e6401886f941eForm = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: update99ff068cd5ec51ae9f3e6401886f941e.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'PATCH',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
             /**
 * @see \App\Http\Controllers\Api\DoctorScheduleController::update
  * @see app/Http/Controllers/Api/DoctorScheduleController.php:98
  * @route '/api/doctor-schedules/{id}'
  */
-        update99ff068cd5ec51ae9f3e6401886f941eForm.patch = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update99ff068cd5ec51ae9f3e6401886f941e.url(args, {
+        updateForm.patch = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
                             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -396,18 +335,7 @@ update99ff068cd5ec51ae9f3e6401886f941e.patch = (args: { id: string | number } | 
             method: 'post',
         })
     
-    update99ff068cd5ec51ae9f3e6401886f941e.form = update99ff068cd5ec51ae9f3e6401886f941eForm
-
-/**
-* Multiple routes resolve to \App\Http\Controllers\Api\DoctorScheduleController::update, so this export is a
-* dictionary keyed by URI rather than a callable. Call a specific route with `update['<uri>'](...)`,
-* or import the route by name from your generated `routes/` directory.
-*/
-export const update = {
-    '/api/doctor-schedules/{id}': update99ff068cd5ec51ae9f3e6401886f941e,
-    '/api/doctor-schedules/{id}': update99ff068cd5ec51ae9f3e6401886f941e,
-}
-
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\Api\DoctorScheduleController::destroy
  * @see app/Http/Controllers/Api/DoctorScheduleController.php:133
