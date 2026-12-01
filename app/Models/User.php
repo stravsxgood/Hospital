@@ -105,7 +105,13 @@ class User extends Authenticatable implements PasskeyUser
     public function getRoleAttribute(): ?string
     {
         // 1. Cek role dari Spatie terlebih dahulu
-        if ($this->roles()->exists()) {
+        // Pakai relasi yang sudah di-eager-load bila ada, agar serialisasi daftar user
+        // tidak memicu 1 query EXISTS per baris (N+1).
+        $hasSpatieRoles = $this->relationLoaded('roles')
+            ? $this->roles->isNotEmpty()
+            : $this->roles()->exists();
+
+        if ($hasSpatieRoles) {
             return $this->getRoleNames()->first();
         }
 

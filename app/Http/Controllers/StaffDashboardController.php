@@ -31,22 +31,20 @@ class StaffDashboardController extends Controller
         $selectedDate = $request->query('date', $today);
 
         // 1. Agregasi KPI Operasional via PostgreSQL Aggregates
-        $totalToday = Appointment::whereDate('appointment_date', $today)->count();
-        $waitingConfirmationCount = Appointment::whereDate('appointment_date', $today)
-            ->where('status', 'pending')
-            ->count();
-        $confirmedCount = Appointment::whereDate('appointment_date', $today)
-            ->where('status', 'confirmed')
-            ->count();
-        $inProgressCount = Appointment::whereDate('appointment_date', $today)
-            ->where('status', 'in_progress')
-            ->count();
-        $completedCount = Appointment::whereDate('appointment_date', $today)
-            ->where('status', 'completed')
-            ->count();
-        $cancelledCount = Appointment::whereDate('appointment_date', $today)
-            ->where('status', 'cancelled')
-            ->count();
+        // Satu query GROUP BY status menggantikan 6 query COUNT terpisah.
+        $todayStatusCounts = Appointment::query()
+            ->whereDate('appointment_date', $today)
+            ->groupBy('status')
+            ->selectRaw('status, COUNT(*) as aggregate_count')
+            ->pluck('aggregate_count', 'status')
+            ->map(fn ($count) => (int) $count);
+
+        $totalToday = (int) $todayStatusCounts->sum();
+        $waitingConfirmationCount = $todayStatusCounts->get('pending', 0);
+        $confirmedCount = $todayStatusCounts->get('confirmed', 0);
+        $inProgressCount = $todayStatusCounts->get('in_progress', 0);
+        $completedCount = $todayStatusCounts->get('completed', 0);
+        $cancelledCount = $todayStatusCounts->get('cancelled', 0);
 
         $totalUpcoming = Appointment::whereDate('appointment_date', '>=', $today)
             ->whereIn('status', ['pending', 'confirmed', 'in_progress'])
@@ -136,25 +134,41 @@ class StaffDashboardController extends Controller
             ->get();
 
         // 8. Tren Kunjungan Mingguan (7 Hari Terakhir)
+        $weekStart = Carbon::today()->subDays(6)->toDateString();
+        $weeklyCountsByDate = Appointment::query()
+            ->whereDate('appointment_date', '>=', $weekStart)
+            ->whereDate('appointment_date', '<=', $today)
+            ->groupBy('appointment_date')
+            ->selectRaw('appointment_date, COUNT(*) as aggregate_count')
+            ->toBase()
+            ->get()
+            ->mapWithKeys(fn ($row) => [Carbon::parse($row->appointment_date)->toDateString() => (int) $row->aggregate_count]);
+
         $weeklyTrend = [];
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
             $dateStr = $date->toDateString();
-            $count = Appointment::whereDate('appointment_date', $dateStr)->count();
 
             $weeklyTrend[] = [
                 'day' => $date->translatedFormat('D'),
                 'date' => $date->format('d/m'),
-                'count' => $count,
+                'count' => $weeklyCountsByDate->get($dateStr, 0),
             ];
         }
 
         // 9. Distribusi Pasien per Poliklinik
         $poliList = Poli::all();
-        $poliDistribution = $poliList->map(function ($poli) use ($today, $totalToday) {
-            $count = Appointment::whereHas('doctorSchedule', function ($query) use ($poli) {
-                $query->where('poli_id', $poli->poli_id);
-            })->whereDate('appointment_date', $today)->count();
+
+        // Satu query JOIN + GROUP BY (sebelumnya 1 query COUNT per poli = N+1).
+        $todayCountsByPoli = Appointment::query()
+            ->join('doctor_schedule', 'doctor_schedule.doctor_schedule_id', '=', 'appointments.doctor_schedule_id')
+            ->whereDate('appointments.appointment_date', $today)
+            ->groupBy('doctor_schedule.poli_id')
+            ->selectRaw('doctor_schedule.poli_id as poli_id, COUNT(*) as aggregate_count')
+            ->pluck('aggregate_count', 'poli_id');
+
+        $poliDistribution = $poliList->map(function ($poli) use ($todayCountsByPoli, $totalToday) {
+            $count = (int) ($todayCountsByPoli[$poli->poli_id] ?? 0);
 
             $percent = $totalToday > 0 ? (int) round(($count / $totalToday) * 100) : 0;
 

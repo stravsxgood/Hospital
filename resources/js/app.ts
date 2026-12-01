@@ -7,6 +7,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { initializeSmoothScroll } from '@/lib/smoothScroll';
 
 configureEcho({
     broadcaster: 'reverb',
@@ -61,3 +62,7 @@ initializeTheme();
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();
+
+// Smooth scrolling (Lenis + GSAP ScrollTrigger), otomatis nonaktif di layar TV antrean
+// dan untuk pengguna yang mengaktifkan prefers-reduced-motion.
+initializeSmoothScroll();

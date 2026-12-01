@@ -42,6 +42,7 @@ import {
 import { motion } from 'motion-v';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import PageTransition from '@/components/PageTransition.vue';
 
 export interface BreadcrumbItem {
     title: string;
@@ -553,7 +554,9 @@ const handleLogout = () => {
                 </nav>
 
                 <!-- Page Slot Content -->
-                <slot />
+                <PageTransition>
+                    <slot />
+                </PageTransition>
             </main>
         </div>
     </div>

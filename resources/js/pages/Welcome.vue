@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { motion } from 'motion-v';
 import { ref } from 'vue';
 import type { Ref } from 'vue';
+import { vReveal } from '@/lib/scrollReveal';
 
 interface Props {
     canLogin?: boolean;
@@ -476,6 +477,7 @@ const steps: StepItem[] = [
             <!-- Seksi Layanan Poliklinik -->
             <section
                 id="layanan"
+                v-reveal
                 class="border-t border-[#333333]/15 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
             >
                 <div class="mx-auto max-w-[1200px]">
@@ -588,6 +590,7 @@ const steps: StepItem[] = [
             <!-- Seksi Alur Berobat Pasien -->
             <section
                 id="alur"
+                v-reveal
                 class="border-t border-[#333333]/15 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
             >
                 <div class="mx-auto max-w-[1200px]">
@@ -648,6 +651,7 @@ const steps: StepItem[] = [
             <!-- Seksi Informasi Operasional Nyata -->
             <section
                 id="operasional"
+                v-reveal
                 class="border-t border-[#333333]/15 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
             >
                 <div class="mx-auto max-w-[1200px]">

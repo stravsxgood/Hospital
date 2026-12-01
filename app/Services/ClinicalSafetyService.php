@@ -72,6 +72,13 @@ class ClinicalSafetyService
 
         // 1. Ambil daftar nama obat dan ID obat yang diresepkan
         $prescribedList = [];
+
+        // Ambil seluruh obat yang dikirim sebagai ID dalam satu query (menghindari N+1 Medicine::find per item).
+        $numericIds = array_values(array_unique(array_map('intval', array_filter($medicines, 'is_numeric'))));
+        $medicinesById = $numericIds === []
+            ? collect()
+            : Medicine::query()->whereIn('medicine_id', $numericIds)->get()->keyBy('medicine_id');
+
         foreach ($medicines as $item) {
             if ($item instanceof Medicine) {
                 $prescribedList[] = [
@@ -86,7 +93,7 @@ class ClinicalSafetyService
                     'code' => (string) ($item['code_medicine'] ?? $item['code'] ?? ''),
                 ];
             } elseif (is_numeric($item)) {
-                $med = Medicine::find($item);
+                $med = $medicinesById->get((int) $item);
                 if ($med) {
                     $prescribedList[] = [
                         'id' => $med->medicine_id,

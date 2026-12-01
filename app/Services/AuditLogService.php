@@ -48,4 +48,51 @@ class AuditLogService
             'created_at' => now(),
         ]);
     }
+
+    /**
+     * Catat aksi akses untuk banyak rekam medis sekaligus dengan satu query INSERT.
+     *
+     * Dipakai saat dokter membuka timeline riwayat pasien: sebelumnya setiap rekam medis
+     * memicu satu INSERT terpisah (N query), kini cukup satu bulk insert.
+     *
+     * @param  array<int, int>  $medicalRecordIds  Daftar ID Rekam Medis yang diakses
+     * @param  string  $action  Jenis tindakan ('view', 'create', 'update', 'export_pdf', 'print')
+     * @param  array<string, mixed>|null  $payloadDiff  Rincian aksi yang sama untuk semua rekam medis
+     * @param  int|null  $userId  ID User yang mengakses (opsional, default Auth::id())
+     */
+    public static function logAccessMany(
+        array $medicalRecordIds,
+        string $action = 'view',
+        ?array $payloadDiff = null,
+        ?int $userId = null
+    ): void {
+        if ($medicalRecordIds === []) {
+            return;
+        }
+
+        $resolvedUserId = $userId ?? Auth::id();
+
+        if (! $resolvedUserId) {
+            $resolvedUserId = 1;
+        }
+
+        $ipAddress = Request::ip();
+        $userAgent = substr((string) Request::userAgent(), 0, 500);
+        $encodedPayload = $payloadDiff === null ? null : json_encode($payloadDiff);
+        $createdAt = now();
+
+        $rows = array_map(fn (int $medicalRecordId): array => [
+            'medical_record_id' => $medicalRecordId,
+            'user_id' => $resolvedUserId,
+            'action' => $action,
+            'ip_address' => $ipAddress,
+            'user_agent' => $userAgent,
+            'payload_diff' => $encodedPayload,
+            'created_at' => $createdAt,
+        ], array_values($medicalRecordIds));
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            MedicalRecordAuditLog::query()->insert($chunk);
+        }
+    }
 }

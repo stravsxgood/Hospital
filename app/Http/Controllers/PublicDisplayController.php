@@ -8,6 +8,7 @@ use App\Models\DisplayVideo;
 use App\Models\DoctorSchedule;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -56,27 +57,43 @@ class PublicDisplayController extends Controller
             ->where('status', 'Aktif')
             ->get();
 
-        // 2. Ambil seluruh poliklinik beserta pasien yang sedang aktif diperiksa / menunggu
-        $clinics = $schedules->map(function ($sch) {
-            // Pasien yang sedang in_progress di poliklinik ini
-            $current = Appointment::with('patient')
-                ->where('doctor_schedule_id', $sch->doctor_schedule_id)
-                ->where('status', 'in_progress')
-                ->latest('updated_at')
-                ->first();
+        // 2. Ambil data antrean seluruh jadwal sekaligus (3 query total, bukan 3 query per jadwal).
+        //    Endpoint ini di-polling oleh layar TV setiap beberapa detik, jadi N+1 di sini
+        //    langsung berlipat ganda bebannya ke database.
+        $scheduleIds = $schedules->pluck('doctor_schedule_id')->all();
 
-            // Pasien berikutnya yang sedang menunggu giliran
-            $next = Appointment::with('patient')
-                ->where('doctor_schedule_id', $sch->doctor_schedule_id)
-                ->whereIn('status', ['pending', 'confirmed'])
-                ->orderBy('appointment_date', 'asc')
-                ->orderBy('queue_number', 'asc')
-                ->first();
+        // Pasien yang sedang in_progress per jadwal (ambil yang paling baru diperbarui)
+        $currentBySchedule = Appointment::with('patient')
+            ->whereIn('doctor_schedule_id', $scheduleIds)
+            ->where('status', 'in_progress')
+            ->latest('updated_at')
+            ->get()
+            ->unique('doctor_schedule_id')
+            ->keyBy('doctor_schedule_id');
 
-            // Total antrean menunggu
-            $waitingCount = Appointment::where('doctor_schedule_id', $sch->doctor_schedule_id)
-                ->whereIn('status', ['pending', 'confirmed'])
-                ->count();
+        // Total antrean menunggu per jadwal
+        $waitingCountBySchedule = Appointment::query()
+            ->whereIn('doctor_schedule_id', $scheduleIds)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->groupBy('doctor_schedule_id')
+            ->selectRaw('doctor_schedule_id, COUNT(*) as aggregate_count')
+            ->pluck('aggregate_count', 'doctor_schedule_id');
+
+        // Nomor antrean berikutnya per jadwal: baris pertama tiap jadwal menurut
+        // (appointment_date, queue_number) memakai window function ROW_NUMBER().
+        $rankedWaiting = Appointment::query()
+            ->select(['doctor_schedule_id', 'queue_number'])
+            ->selectRaw('ROW_NUMBER() OVER (PARTITION BY doctor_schedule_id ORDER BY appointment_date ASC, queue_number ASC) as queue_rank')
+            ->whereIn('doctor_schedule_id', $scheduleIds)
+            ->whereIn('status', ['pending', 'confirmed']);
+
+        $nextQueueBySchedule = DB::query()
+            ->fromSub($rankedWaiting, 'ranked_waiting')
+            ->where('queue_rank', 1)
+            ->pluck('queue_number', 'doctor_schedule_id');
+
+        $clinics = $schedules->map(function ($sch) use ($currentBySchedule, $waitingCountBySchedule, $nextQueueBySchedule) {
+            $current = $currentBySchedule->get($sch->doctor_schedule_id);
 
             return [
                 'schedule_id' => $sch->doctor_schedule_id,
@@ -85,8 +102,8 @@ class PublicDisplayController extends Controller
                 'room_name' => $sch->room?->name_room ?? 'Ruang Periksa',
                 'current_calling' => $current?->queue_number ?? null,
                 'patient_name' => $current?->patient?->name ?? null,
-                'next_calling' => $next?->queue_number ?? '-',
-                'waiting_count' => $waitingCount,
+                'next_calling' => $nextQueueBySchedule[$sch->doctor_schedule_id] ?? '-',
+                'waiting_count' => (int) ($waitingCountBySchedule[$sch->doctor_schedule_id] ?? 0),
             ];
         });
 
