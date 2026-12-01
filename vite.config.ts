@@ -72,9 +72,6 @@ export default defineConfig(({ command }) => ({
                         ) {
                             return 'vendor-ui';
                         }
-                        if (id.includes('gsap') || id.includes('lenis')) {
-                            return 'vendor-scroll';
-                        }
                         if (id.includes('@rive-app')) {
                             return 'vendor-rive';
                         }

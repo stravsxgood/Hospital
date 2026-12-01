@@ -57,7 +57,6 @@ import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import BookingModal from '@/components/BookingModal.vue';
 import TicketSuccessModal from '@/components/TicketSuccessModal.vue';
 import type { TicketData } from '@/components/TicketSuccessModal.vue';
-import { smoothScrollTo } from '@/lib/smoothScroll';
 import type {
     Doctor,
     DoctorSchedule,
@@ -332,8 +331,14 @@ const scrollToSection = (sectionId: string) => {
         const element = document.getElementById(sectionId);
 
         if (element) {
-            // Offset -90px agar judul seksi tidak tertutup header sticky.
-            smoothScrollTo(element, -90);
+            const headerOffset = 90;
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition =
+                elementPosition + window.pageYOffset - headerOffset;
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth',
+            });
         }
     }, 50);
 };
