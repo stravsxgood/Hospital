@@ -49,8 +49,9 @@
     "scripts": {
         "setup": [
             "composer install",
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php -r \"file_exists('.env') || (file_exists('.env.example') ? copy('.env.example', '.env') : file_put_contents('.env', implode(PHP_EOL, ['APP_NAME=Laravel', 'APP_ENV=local', 'APP_KEY=', 'APP_DEBUG=true', 'APP_URL=http://localhost', 'DB_CONNECTION=sqlite', ''])));\"",
             "@php artisan key:generate",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --force",
             "npm install",
             "npm run build"
@@ -90,7 +91,7 @@
             "@php artisan boost:update --ansi"
         ],
         "post-root-package-install": [
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+            "@php -r \"file_exists('.env') || (file_exists('.env.example') ? copy('.env.example', '.env') : file_put_contents('.env', implode(PHP_EOL, ['APP_NAME=Laravel', 'APP_ENV=local', 'APP_KEY=', 'APP_DEBUG=true', 'APP_URL=http://localhost', 'DB_CONNECTION=sqlite', ''])));\""
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi",

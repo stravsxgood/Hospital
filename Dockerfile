@@ -55,7 +55,7 @@ RUN npm ci --include=dev
 COPY . .
 
 # Generate dummy .env if missing for Artisan / Wayfinder route discovery during build
-RUN [ -f .env ] || cp .env.example .env && php artisan key:generate --force || true
+RUN if [ ! -f .env ]; then if [ -f .env.example ]; then cp .env.example .env; else printf "APP_NAME=Laravel\nAPP_ENV=local\nAPP_KEY=\nAPP_DEBUG=true\nAPP_URL=http://localhost\n" > .env; fi; fi && php artisan key:generate --force || true
 
 # Run Wayfinder type generation & Vite production build
 RUN npm run build
