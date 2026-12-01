@@ -99,6 +99,10 @@ export default defineConfigWithVueTs(
             'bootstrap/ssr/**',
             'tailwind.config.js',
             'vite.config.ts',
+            // File otomatis dari Laravel Wayfinder
+            'resources/js/actions/**',
+            'resources/js/routes/**',
+            'resources/js/wayfinder/**',
             'resources/js/actions/**',
             'resources/js/components/ui/**',
             'resources/js/routes/**',

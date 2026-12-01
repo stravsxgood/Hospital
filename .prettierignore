@@ -1,2 +1,7 @@
 resources/js/components/ui/*
 resources/views/mail/*
+
+# File otomatis dari Laravel Wayfinder (dibuat ulang setiap `npm run dev`), jangan diformat
+resources/js/actions/*
+resources/js/routes/*
+resources/js/wayfinder/*
