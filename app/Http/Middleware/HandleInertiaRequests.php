@@ -37,6 +37,10 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
+        // Muat sekali seluruh relasi yang dibaca di bawah (role, profil dokter/perawat/pasien)
+        // agar shared props tidak memicu query terpisah di setiap request Inertia.
+        $user?->loadMissing(['roles', 'patient', 'doctor.specialization', 'nurse']);
+
         return [
             ...parent::share($request),
             'flash' => [

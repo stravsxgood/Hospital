@@ -108,21 +108,35 @@ class AdminDashboardController extends Controller
             ->count('doctor_id');
 
         // Matriks Poliklinik Hari Ini
-        $clinicMatrix = Poli::with([
+        $polisWithTodaySchedules = Poli::with([
             'schedules' => function ($query) use ($dayNameIndo) {
                 $query->where('day', $dayNameIndo)
                     ->where('status', 'Aktif')
                     ->with(['doctor:doctor_id,name', 'room:room_id,name_room,code_room']);
             },
-        ])->get()->map(function ($poli) use ($today) {
+        ])->get();
+
+        // Satu query agregat untuk seluruh jadwal (menghindari N+1: sebelumnya 1 query COUNT per poli).
+        $firstScheduleIds = $polisWithTodaySchedules
+            ->map(fn ($poli) => $poli->schedules->first()?->doctor_schedule_id)
+            ->filter()
+            ->values();
+
+        $waitingCountsBySchedule = $firstScheduleIds->isEmpty()
+            ? collect()
+            : Appointment::query()
+                ->whereIn('doctor_schedule_id', $firstScheduleIds)
+                ->whereDate('appointment_date', $today)
+                ->whereIn('status', ['pending', 'confirmed'])
+                ->groupBy('doctor_schedule_id')
+                ->selectRaw('doctor_schedule_id, COUNT(*) as aggregate_count')
+                ->pluck('aggregate_count', 'doctor_schedule_id');
+
+        $clinicMatrix = $polisWithTodaySchedules->map(function ($poli) use ($waitingCountsBySchedule) {
             $schedule = $poli->schedules->first();
-            $waitingCount = 0;
-            if ($schedule) {
-                $waitingCount = Appointment::where('doctor_schedule_id', $schedule->doctor_schedule_id)
-                    ->whereDate('appointment_date', $today)
-                    ->whereIn('status', ['pending', 'confirmed'])
-                    ->count();
-            }
+            $waitingCount = $schedule
+                ? (int) ($waitingCountsBySchedule[$schedule->doctor_schedule_id] ?? 0)
+                : 0;
 
             return [
                 'poli_id' => $poli->poli_id,

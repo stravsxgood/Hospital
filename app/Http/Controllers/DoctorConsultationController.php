@@ -240,13 +240,11 @@ class DoctorConsultationController extends Controller
             ->get();
 
         // Catat Audit Trail UU PDP untuk setiap rekam medis yang dibuka/dilihat oleh dokter
-        foreach ($history as $record) {
-            AuditLogService::logAccess(
-                medicalRecordId: (int) $record->medical_record_id,
-                action: 'view',
-                payloadDiff: ['screen' => 'ConsultationModal - PatientHistory']
-            );
-        }
+        AuditLogService::logAccessMany(
+            medicalRecordIds: $history->pluck('medical_record_id')->map(fn ($id) => (int) $id)->all(),
+            action: 'view',
+            payloadDiff: ['screen' => 'ConsultationModal - PatientHistory']
+        );
 
         return response()->json([
             'status' => true,
